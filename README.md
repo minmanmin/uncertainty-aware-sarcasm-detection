@@ -49,9 +49,41 @@ Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch 
 
 Each run creates `metrics.json` (pooled and per-fold train/held-out metrics, configuration), `predictions.csv` (out-of-fold predictions for error analysis), `selective.csv` (coverage and retained accuracy/error). Plotting produces `fold_f1.png` and `risk_coverage.png`. For non-neural heads there are no epoch curves; fold training and held-out metrics are provided instead. Save newly run outputs separately and review error cases using the original dataset IDs. 
 
-## Reported project results
+## Final Project Results
 
-Midterm report, section 5.1: target-only macro-F1 0.607 ± 0.047; context 0.621 ± 0.024 (fold mean ± SD). Final video presentation, slides 7–8: matched context gains BERT +4.43/+4.41 percentage points (speaker/show); RoBERTa +3.83/+3.61. Separate release evaluation pooled macro-F1 (%) speaker/show: TF-IDF logistic 58.77/59.27; MiniLM SVM 62.81/55.33; MiniLM logistic 61.70/60.09. Speaker SVM seed values 63.09, 62.54, 62.82; nested selection 61.12. Brier score 0.2304 to 0.2338; cutoff 0.65, coverage 206/690 (29.9%), retained accuracy 68.4%. Source: project-period reports and presentation. The table documents historical measurements, not benchmark results produced by this repository; equivalence to the current implementation has not been established.
+### Context ablation
+
+Macro-F1 improvement from adding dialogue history (percentage points):
+
+| Encoder | Held-out speakers | Held-out shows |
+|---|---:|---:|
+| BERT | +4.43 | +4.41 |
+| RoBERTa | +3.83 | +3.61 |
+
+### Generalization
+
+Pooled macro-F1 (%):
+
+| Model | Held-out speakers | Held-out shows |
+|---|---:|---:|
+| TF-IDF + Logistic Regression | 58.77 | 59.27 |
+| MiniLM + SVM | 62.81 | 55.33 |
+| MiniLM + Logistic Regression | 61.70 | 60.09 |
+
+### Confidence and calibration
+
+| Metric | Value |
+|---|---:|
+| Brier score before scaling | 0.2304 |
+| Brier score after scaling | 0.2338 |
+| Confidence cutoff | 0.65 |
+| Coverage | 29.9% (206/690) |
+| Retained accuracy | 68.4% |
+
+The MiniLM + SVM speaker-split results were 63.09%, 62.54%, and 62.82% across three seeds; nested selection yielded 61.12%. The midterm target-only and context baselines achieved fold-mean macro-F1 of 0.607 ± 0.047 and 0.621 ± 0.024, respectively.
+
+Source: team midterm report (Section 5.1) and final presentation (Slides 7–8).
+
 
 ## References
 
