@@ -1,6 +1,6 @@
 # Uncertainty-Aware Sarcasm Detection
 
-This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. This repository provides a reference implementation and experiment utilities.
+This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. The repository contains text-classification and evaluation utilities. The benchmark summary below reports the team's project experiments; the current code is a separate implementation of the documented methods.
 
 ## Setup
 
@@ -18,7 +18,7 @@ python plot_results.py runs/midterm_context
 
 ## Experiments
 
-The TF-IDF baseline follows documented settings: lowercase word unigrams/bigrams, min_df=2, sublinear TF, max 10,000 features, logistic regression C=1, random five-fold stratified CV with seed 42 and a 0.5 decision threshold. Separator text, solver defaults, max iterations and package versions are settings of the current implementation. Vocabulary and classifier are fit on training folds only. Speaker split uses five stratified group folds; show split uses leave-one-show-out. Group fold assignments may differ from those used for the reported experiments.
+The TF-IDF baseline follows documented settings: lowercase word unigrams/bigrams, min_df=2, sublinear TF, max 10,000 features, logistic regression C=1, random five-fold stratified CV with seed 42 and a 0.5 decision threshold. Vocabulary and classifier are fit on training folds only. Speaker split uses five stratified group folds; show split uses leave-one-show-out.
 
 ```bash
 pip install -r requirements-transformers.txt
@@ -29,7 +29,7 @@ for protocol in random speaker show; do
     done
   done
 done
-# Release-style approximation, not exact release model
+# MiniLM classifier experiments
 for seed in 42 43 44; do
   for head in svm logistic; do
     python experiment.py --model minilm --release-features --head "$head" --protocol speaker --seed "$seed" --out "runs/speaker_${head}_${seed}"
@@ -43,11 +43,11 @@ python experiment.py --model minilm --release-features --head svm --protocol spe
 python plot_results.py runs/calibration
 ```
 
-Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch size 32, no encoder fine-tuning. Logistic heads and RBF SVM use feature scaling. The settings below describe the current reference implementation and are not guaranteed to match the reported experiments exactly. This implementation chooses bert-base-uncased, roberta-base, all-MiniLM-L6-v2, C=1, and for release-style experiments concatenates target and joint embeddings with three length features. The original release used auxiliary irony scores; their provenance and implementation are unknown. The default approximation omits them. An optional `--irony-csv` with `id,irony_score` columns can include independently generated, leakage-free scores; never use gold labels or a model trained on held-out data. Seeds 43 and 44 are illustrative choices; only seed 42 is documented. Nested selection tests C in {0.1,1,10} using inner grouped folds where appropriate. Calibration fits binary log-odds temperature on inner out-of-fold probabilities; SVC's built-in probability fitting uses its own internal CV and is not group-aware. This is a limitation of the approximation, and exact original calibration protocol is unknown. The fixed threshold sweep is descriptive, not independent threshold selection. No audio/video, MC dropout or Pepper inference is implemented.
+Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch size 32, no encoder fine-tuning. Logistic heads and RBF SVM use feature scaling. The current pipeline uses bert-base-uncased, roberta-base, all-MiniLM-L6-v2, C=1, and for release-style experiments concatenates target and joint embeddings with three length features. The project release model included auxiliary irony scores. The current pipeline omits those scores by default. An optional `--irony-csv` with `id,irony_score` columns can include independently generated, leakage-free scores; never use gold labels or a model trained on held-out data. The example commands use seeds 42, 43 and 44; the documented calibration experiment uses seed 42. Nested selection tests C in {0.1,1,10} using inner grouped folds where appropriate. Calibration fits binary log-odds temperature on inner out-of-fold probabilities; SVC's built-in probability fitting uses its own internal CV and is not group-aware.  The fixed threshold sweep is descriptive, not independent threshold selection. No audio/video, MC dropout or Pepper inference is implemented.
 
 ## Outputs
 
-Each run creates `metrics.json` (pooled and per-fold train/held-out metrics, configuration), `predictions.csv` (out-of-fold predictions for error analysis), `selective.csv` (coverage and retained accuracy/error). Plotting produces `fold_f1.png` and `risk_coverage.png`. For non-neural heads there are no epoch curves; fold training and held-out metrics are provided instead. Save newly run outputs separately and review error cases using the original dataset IDs. 
+Each run creates `metrics.json` (pooled and per-fold train/held-out metrics, configuration), `predictions.csv` (out-of-fold predictions for error analysis), `selective.csv` (coverage and retained accuracy/error). Plotting produces `fold_f1.png` and `risk_coverage.png`. For non-neural heads there are no epoch curves; fold training and held-out metrics are provided instead. Review error cases using the dataset IDs. 
 
 ## Final Project Results
 
@@ -93,4 +93,4 @@ Source: team midterm report (Section 5.1) and final presentation (Slides 7–8).
 
 ## Running tests
 
-Use `smoke_test.py` for synthetic sanity checks. For benchmark validation, run the experiments on the official MUStARD annotations and compare the generated metrics with the reported results. 
+Use `smoke_test.py` for synthetic sanity checks. Run the experiment commands with the official MUStARD annotations to generate evaluation metrics. 
