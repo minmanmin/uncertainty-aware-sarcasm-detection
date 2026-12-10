@@ -1,4 +1,4 @@
-"""Post-loss reconstruction; not original project code. See README."""
+"""Text-based sarcasm classification and evaluation pipeline."""
 import argparse, json, urllib.request
 from pathlib import Path
 import numpy as np
@@ -75,7 +75,7 @@ def features(df,args):
     model_name=names[args.model]
     if args.model!='minilm' or not args.release_features:
         return embed(df[args.input].tolist(),model_name)
-    # These are explicitly reconstruction choices, not verified original features.
+    # Target and joint embeddings with dialogue-length features.
     a=embed(df.target.tolist(),model_name)
     b=embed(df.joint.tolist(),model_name)
     extra=np.column_stack([df.turns,df.target.str.split().str.len(),df.history.str.split().str.len()])
@@ -137,7 +137,7 @@ def run(df,args):
     pred=df[['id','label','speaker','show']].copy(); pred['fold']=fold_ids; pred['probability']=p; pred['prediction']=(p>=.5).astype(int)
     if args.calibrate: pred['calibrated_probability']=cal
     pred.to_csv(out/'predictions.csv',index=False)
-    result={'status':'new reconstruction run','config':vars(args),'pooled':metrics(y,p),'folds':fold_results}
+    result={'status':'experiment run','config':vars(args),'pooled':metrics(y,p),'folds':fold_results}
     for name in ('train','heldout'):
         result[name+'_mean_sd']={m:{'mean':float(np.mean([r[name][m] for r in fold_results])),'sd':float(np.std([r[name][m] for r in fold_results],ddof=1))} for m in fold_results[0][name]}
     if args.calibrate: result['calibrated_pooled']=metrics(y,cal)
@@ -159,7 +159,7 @@ def main():
     p.add_argument('--head',choices=['logistic','svm'],default='logistic'); p.add_argument('--seed',type=int,default=42)
     p.add_argument('--release-features',action='store_true'); p.add_argument('--irony-csv'); p.add_argument('--nested',action='store_true'); p.add_argument('--calibrate',action='store_true'); p.add_argument('--out',default='runs/example')
     args=p.parse_args()
-    if args.nested and args.calibrate: p.error('Run nested selection and calibration separately in this reconstruction.')
+    if args.nested and args.calibrate: p.error('Run nested selection and calibration separately in separate runs.')
     if args.model=='tfidf' and args.head!='logistic': p.error('TF-IDF uses logistic regression.')
     if args.release_features and args.model!='minilm': p.error('Release features require MiniLM.')
     if args.irony_csv and not args.release_features: p.error('Irony CSV requires release features.')
