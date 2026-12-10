@@ -1,4 +1,4 @@
-"""Synthetic sanity test only; not MUStARD and not project results."""
+"""Synthetic TF-IDF pipeline sanity test."""
 import json,tempfile,subprocess,sys
 from pathlib import Path
 with tempfile.TemporaryDirectory() as td:
@@ -12,4 +12,4 @@ with tempfile.TemporaryDirectory() as td:
         subprocess.run([sys.executable,str(Path(__file__).with_name('experiment.py')),'--data',str(data),'--protocol',protocol,'--calibrate','--out',str(out)],check=True)
         assert (out/'metrics.json').exists()
         subprocess.run([sys.executable,str(Path(__file__).with_name('plot_results.py')),str(out)],check=True)
-    print('Synthetic smoke test passed (TF-IDF only); no real benchmark tested.')
+    print('Synthetic TF-IDF smoke test passed.')
