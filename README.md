@@ -1,6 +1,6 @@
 # Uncertainty-Aware Sarcasm Detection
 
-This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. The repository contains text-classification and evaluation utilities. The benchmark summary below reports the team's project experiments; the current code is a separate implementation of the documented methods.
+This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. The repository contains text-classification and evaluation utilities. The following guide describes the repository's text-based pipeline. Final project results are summarized from the team's reports and presentation.
 
 ## Setup
 
@@ -43,7 +43,7 @@ python experiment.py --model minilm --release-features --head svm --protocol spe
 python plot_results.py runs/calibration
 ```
 
-Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch size 32, no encoder fine-tuning. Logistic heads and RBF SVM use feature scaling. The current pipeline uses bert-base-uncased, roberta-base, all-MiniLM-L6-v2, C=1, and for release-style experiments concatenates target and joint embeddings with three length features. The project release model included auxiliary irony scores. The current pipeline omits those scores by default. An optional `--irony-csv` with `id,irony_score` columns can include independently generated, leakage-free scores; never use gold labels or a model trained on held-out data. The example commands use seeds 42, 43 and 44; the documented calibration experiment uses seed 42. Nested selection tests C in {0.1,1,10} using inner grouped folds where appropriate. Calibration fits binary log-odds temperature on inner out-of-fold probabilities; SVC's built-in probability fitting uses its own internal CV and is not group-aware.  The fixed threshold sweep is descriptive, not independent threshold selection. No audio/video, MC dropout or Pepper inference is implemented.
+Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch size 32, no encoder fine-tuning. Logistic heads and RBF SVM use feature scaling. The current pipeline uses bert-base-uncased, roberta-base, all-MiniLM-L6-v2, C=1, and for release-style experiments concatenates target and joint embeddings with three length features. To include auxiliary irony scores, supply `--irony-csv` with `id,irony_score` columns containing independently generated, leakage-free scores. Without this argument, the feature vector consists of target and dialogue embeddings and length features. The example commands use seeds 42, 43 and 44; the documented calibration experiment uses seed 42. Nested selection tests C in {0.1,1,10} using inner grouped folds where appropriate. Calibration fits binary log-odds temperature on inner out-of-fold probabilities; SVC's built-in probability fitting uses its own internal CV and is not group-aware. The fixed threshold sweep is descriptive, not independent threshold selection.
 
 ## Outputs
 
