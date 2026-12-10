@@ -1,6 +1,6 @@
 # Uncertainty-Aware Sarcasm Detection
 
-This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. This repository provides a reference implementation and experiment utilities. The reported project-period benchmark scores have not been verified by rerunning the current code. The included smoke test uses synthetic data only.
+This project studies the effect of dialogue context on sarcasm detection, generalization to unseen speakers and television shows, and confidence-based abstention. This repository provides a reference implementation and experiment utilities.
 
 ## Setup
 
@@ -47,11 +47,11 @@ Frozen BERT/RoBERTa/MiniLM use masked mean pooling, 128-token truncation, batch 
 
 ## Outputs
 
-Each run creates `metrics.json` (pooled and per-fold train/held-out metrics, configuration), `predictions.csv` (out-of-fold predictions for error analysis), `selective.csv` (coverage and retained accuracy/error). Plotting produces `fold_f1.png` and `risk_coverage.png`. For non-neural heads there are no epoch curves; fold training and held-out metrics are provided instead. Save newly run outputs separately and review error cases using the original dataset IDs. Never mix the historical summary below with fresh results.
+Each run creates `metrics.json` (pooled and per-fold train/held-out metrics, configuration), `predictions.csv` (out-of-fold predictions for error analysis), `selective.csv` (coverage and retained accuracy/error). Plotting produces `fold_f1.png` and `risk_coverage.png`. For non-neural heads there are no epoch curves; fold training and held-out metrics are provided instead. Save newly run outputs separately and review error cases using the original dataset IDs. 
 
 ## Reported project results
 
-Midterm report, section 5.1: target-only macro-F1 0.607 ± 0.047; context 0.621 ± 0.024 (fold mean ± SD). Final video presentation, slides 7–8: matched context gains BERT +4.43/+4.41 percentage points (speaker/show); RoBERTa +3.83/+3.61. Separate release evaluation pooled macro-F1 (%) speaker/show: TF-IDF logistic 58.77/59.27; MiniLM SVM 62.81/55.33; MiniLM logistic 61.70/60.09. Speaker SVM seed values 63.09, 62.54, 62.82; nested selection 61.12. Brier score 0.2304 to 0.2338; cutoff 0.65, coverage 206/690 (29.9%), retained accuracy 68.4%. These values are from the project reports and presentation; they are not verified outputs of the current implementation.
+Midterm report, section 5.1: target-only macro-F1 0.607 ± 0.047; context 0.621 ± 0.024 (fold mean ± SD). Final video presentation, slides 7–8: matched context gains BERT +4.43/+4.41 percentage points (speaker/show); RoBERTa +3.83/+3.61. Separate release evaluation pooled macro-F1 (%) speaker/show: TF-IDF logistic 58.77/59.27; MiniLM SVM 62.81/55.33; MiniLM logistic 61.70/60.09. Speaker SVM seed values 63.09, 62.54, 62.82; nested selection 61.12. Brier score 0.2304 to 0.2338; cutoff 0.65, coverage 206/690 (29.9%), retained accuracy 68.4%. Source: project-period reports and presentation. The table documents historical measurements, not benchmark results produced by this repository; equivalence to the current implementation has not been established.
 
 ## References
 
@@ -59,6 +59,6 @@ Midterm report, section 5.1: target-only macro-F1 0.607 ± 0.047; context 0.621 
 - Jang and Frassinelli (2024), [Generalizable Sarcasm Detection](https://aclanthology.org/2024.naacl-long.238/).
 - Guo et al. (2017), On Calibration of Modern Neural Networks.
 
-## Validation
+## Running tests
 
-Use `smoke_test.py` for synthetic sanity checks. For benchmark validation, run the experiments on the official MUStARD annotations and compare the generated metrics with the reported results. Keep new experiment outputs separate from previously reported results.
+Use `smoke_test.py` for synthetic sanity checks. For benchmark validation, run the experiments on the official MUStARD annotations and compare the generated metrics with the reported results. 
